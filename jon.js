@@ -111,7 +111,7 @@
     + '</g><path transform="translate(124 9) scale(.066)" fill="#fc0" d="M443 218C405 224 382 231 365 247C354 270 346 295 340 322C362 316 382 308 402 297Z M388 347C352 354 326 366 308 382C282 406 256 432 232 456C256 446 278 438 298 432L198 676C168 672 140 666 112 662C146 700 188 742 238 745C290 612 342 480 388 347Z M495 287C468 303 444 322 424 340L424 535C426 550 430 560 436 568L502 602L676 298C674 268 668 242 660 218C602 308 546 400 490 492Z M316 700C346 672 380 656 440 654L548 653C574 658 585 680 585 712C496 698 408 694 316 700Z"/></svg>';
   let noAr = false;
   function pular() {
-    if (noAr || !J.ok) return; noAr = true;
+    if (noAr || trocando || !J.ok) return; noAr = true;
     const d = document.createElement('div'); d.className = 'pulo'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = VELAME + '<img src="assets/jon-queda.webp" alt="">'; document.body.append(d);
     const [x0, y0] = noJato(), alvo = novo.getBoundingClientRect(), xf = alvo.left + alvo.width * .74, yf = alvo.top + scrollY + 26, x1 = Math.min(Math.max(x0, 90), innerWidth - 90), meio = y0 + (yf - y0) * .3;
     const v = d.querySelector('svg'), b = d.querySelector('img'), t = G.timeline({ onComplete: () => { d.remove(); noAr = false; } }); window.__pulo = t;
@@ -158,7 +158,7 @@
   const acaba = (a, b) => { a.classList.remove('ativo'); G.set(a, { clearProps: 'all' }); G.set(b, { clearProps: 'clipPath' }); fotos.forEach((f) => { f.alt = f === b ? 'Jon Vlogs' : ''; }); };
   const fimTroca = (b) => { trocando = false; flutua(b); agenda(); };
   function troca() {
-    if (trocando) return; if (!visivel || document.hidden || H.classList.contains('abrindo')) return agenda();
+    if (trocando) return; if (noAr || !visivel || document.hidden || H.classList.contains('abrindo')) return agenda();
     trocando = true; const a = fotos[atual], prox = (atual + 1) % fotos.length, b = fotos[prox]; if (b.dataset.src) { b.src = b.dataset.src; b.removeAttribute('data-src'); }
     b.decode().catch(() => {}).then(() => {
       if (H.classList.contains('abrindo')) return; const era = atual; atual = prox;
