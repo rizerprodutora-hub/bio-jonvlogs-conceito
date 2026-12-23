@@ -31,7 +31,44 @@
   $('.grama').innerHTML = Array.from({ length: 46 }, (_, i) => { const x = i * 9 - 6, h = 26 + (i * 37 % 70); return `<path d="M${x} 120Q${x + 4} ${120 - h * .5} ${x + (i % 2 ? 15 : -5)} ${120 - h}Q${x + 11} ${120 - h * .45} ${x + 13} 120Z"/>`; }).join('');
   // peças com espessura: empilha cópias atrás da frente
   $$('.solido').forEach((s) => { const f = s.querySelector('img'), n = +s.dataset.n, p = +s.dataset.p; for (let i = n; i > 0; i--) { const c = f.cloneNode(); c.alt = ''; c.style.transform = `translateZ(${(n / 2 - i) * p}px)`; s.insertBefore(c, f); } f.style.transform = `translateZ(${n / 2 * p}px)`; });
-  new IntersectionObserver(([e]) => $('.marcas').classList.toggle('paradas', !e.isIntersecting)).observe($('.marcas'));
+  // cada marca com o seu movimento; o nome fica parado enquanto o produto se mexe
+  let motos = [], naTela = false;
+  function movimentos() {
+    motos.forEach((t) => t.kill()); const dk = $('.m-dk'), pal = $('.caixinhas'), cx = $$('.caixinhas .solido'), cor = $$('.cor'), sab = $('.sabor'), hy = $('.m-hy'), fat = $$('.hype img'), mar = $('.hy-mar'), cp = $('.m-cp .solido');
+    G.set([...cx, ...fat, mar, cp, sab, ...cor], { clearProps: 'transform,opacity,clipPath' }); hy.classList.remove('cheia');
+    const nomes = ['Mate Tropical', 'Watermelon Sugar', 'Moscow Mule', 'Caipi Maracujá'], giro = [12, -12, -10, 10];
+    const fora = 'polygon(120% 0%,120% 0%,120% 100%,120% 100%)', cheio = 'polygon(-20% 0%,120% 0%,120% 100%,-40% 100%)', saiu = 'polygon(-40% 0%,-40% 0%,-60% 100%,-60% 100%)';
+    const diz = (n) => () => { sab.textContent = n; };
+    // Drinkiss: um sabor de cada vez, o cartão veste a cor dele, depois junta tudo
+    const so = cx.map((c) => ({ x: pal.offsetWidth * .5 - c.offsetLeft - c.offsetWidth / 2, y: pal.offsetHeight - 12 - c.offsetTop - c.offsetHeight, scale: pal.offsetHeight * .93 / c.offsetHeight }));
+    const d = G.timeline({ repeat: -1, paused: true }); G.set(cx, { rotationY: (i) => giro[i] }); G.set(cor, { clipPath: fora });
+    d.to(cx, { scale: 0, duration: .32, stagger: .05, ease: 'back.in(1.6)' }, 1.6);
+    cx.forEach((c, i) => {
+      const t = 2.05 + i * 1.75;
+      d.set(cor[i], { clipPath: fora }, t - .1).to(cor[i], { clipPath: cheio, duration: .5, ease: 'power3.inOut' }, t - .1)
+        .to(sab, { opacity: 0, x: -8, duration: .15 }, t).call(diz(nomes[i]), null, t + .16).fromTo(sab, { opacity: 0, x: 10 }, { opacity: 1, x: 0, duration: .25, immediateRender: false }, t + .18)
+        .set(c, { x: so[i].x, y: so[i].y }, t).fromTo(c, { scale: 0, rotationY: -95 }, { scale: so[i].scale, rotationY: giro[i], duration: .7, ease: 'back.out(1.5)', immediateRender: false }, t + .12)
+        .to(c, { rotationY: -giro[i], duration: .75, ease: 'sine.inOut' }, t + .85).to(c, { scale: 0, duration: .22, ease: 'power2.in' }, t + 1.55);
+    });
+    const f = 2.05 + 4 * 1.75; d.set(cor.slice(0, 3), { clipPath: fora }, f - .3).to(cor[3], { clipPath: saiu, duration: .55, ease: 'power3.inOut' }, f)
+      .to(sab, { opacity: 0, duration: .15 }, f).call(diz('Drinks prontos'), null, f + .16).to(sab, { opacity: 1, duration: .25 }, f + .18)
+      .set(cx, { x: 0, y: 0, rotationY: (i) => giro[i] }, f + .02).fromTo(cx, { scale: 0 }, { scale: 1, duration: .6, stagger: .09, ease: 'back.out(1.8)', immediateRender: false }, f + .1).to({}, { duration: 1.2 });
+    // HypeBud: o nome se monta em fatias e a onda laranja sobe
+    const h = G.timeline({ repeat: -1, repeatDelay: 1.5, paused: true, delay: .6 });
+    h.fromTo(fat, { xPercent: (i) => (i % 2 ? 130 : -130) }, { xPercent: 0, duration: .5, stagger: .09, ease: 'expo.out', immediateRender: false }, 0)
+      .to(fat, { x: (i) => [7, -9, 5][i], duration: .05, repeat: 3, yoyo: true, ease: 'none' }, 1.7)
+      .to(mar, { y: () => -hy.offsetHeight, duration: .75, ease: 'power3.inOut' }, 1.9).call(() => hy.classList.add('cheia'), null, 2.25)
+      .fromTo(fat, { scale: 1 }, { scale: 1.07, duration: .16, repeat: 5, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 2.65)
+      .to(mar, { y: 0, duration: .7, ease: 'power3.inOut' }, 3.9).call(() => hy.classList.remove('cheia'), null, 4.2)
+      .to(fat, { xPercent: (i) => (i % 2 ? -130 : 130), duration: .35, stagger: .05, ease: 'expo.in' }, 5.6);
+    // Capim: o escudo salta, gira como troféu e cai firme no gramado
+    const c = G.timeline({ repeat: -1, repeatDelay: 2.4, paused: true, delay: 1.1, defaults: { transformOrigin: '50% 100%' } });
+    c.to(cp, { scaleY: .92, duration: .16, ease: 'power2.out' }).to(cp, { scaleY: 1, y: -11, duration: .42, ease: 'power2.out' }).to(cp, { rotationY: '+=360', duration: .95, ease: 'power1.inOut' }, '<')
+      .to(cp, { y: 0, duration: .36, ease: 'power2.in' }, '<.5').to(cp, { scaleY: .9, duration: .09 }).to(cp, { scaleY: 1, duration: .7, ease: 'elastic.out(1.1,.4)' });
+    motos = [d, h, c]; window.__motos = motos; naTela && motos.forEach((t) => t.play());
+  }
+  new IntersectionObserver(([e]) => { naTela = e.isIntersecting; $('.marcas').classList.toggle('paradas', !naTela); motos.forEach((t) => t.paused(!naTela)); }).observe($('.marcas'));
+  if (G && !calmo) { let larg = innerWidth; const liga = () => Promise.all($$('.caixinhas img').map((m) => m.decode().catch(() => {}))).then(movimentos); liga(); addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; movimentos(); } }); }
   let saindo = false;
   function ir(marca, url) {
     const dentro = url.startsWith('#'); if (calmo || !G) { location.href = url; return; }
@@ -333,4 +370,19 @@
     }
   }
   G.ticker.add(conta);
+
+  // ---------- parou na história? ela passa sozinha, cena por cena, e devolve o controle no primeiro toque ----------
+  const ESPERA = 5000, RETOMA = 9000; let parado = performance.now(), espera = ESPERA, passo = null, onde = 0;
+  const lendo = cenas.map((c) => Math.min(6500, 2300 + c.textContent.trim().split(/\s+/).length * 230));
+  const mexe = () => { parado = performance.now(); if (passo) { passo.kill(); passo = null; espera = RETOMA; } else if (espera !== RETOMA) espera = ESPERA; };
+  ['wheel', 'touchstart', 'touchmove', 'touchend', 'pointerdown', 'keydown'].forEach((e) => addEventListener(e, mexe, { passive: true }));
+  addEventListener('scroll', () => { if (!passo || Math.abs(scrollY - onde) > 4) mexe(); }, { passive: true });
+  document.addEventListener('visibilitychange', mexe);
+  setInterval(() => {
+    if (passo || document.hidden || saindo || document.querySelector('dialog[open]') || performance.now() - parado < espera) return;
+    const r = hist.getBoundingClientRect(), curso = r.height - innerHeight; if (r.top > 4 || r.bottom < innerHeight - 4) return;
+    const agora = -r.top / curso * (N - 1), vai = Math.floor(agora + .3) + 1; if (vai > N - 1) return;
+    const base = scrollY + r.top, o = { y: scrollY }; onde = o.y;
+    passo = G.to(o, { y: base + curso * vai / (N - 1), duration: 2.4, ease: 'sine.inOut', onUpdate: () => { onde = Math.round(o.y); scrollTo(0, onde); }, onComplete: () => { setTimeout(() => { if (passo && !passo.isActive()) { passo = null; parado = performance.now(); espera = lendo[vai]; } }, 80); } });
+  }, 250);
 })();
