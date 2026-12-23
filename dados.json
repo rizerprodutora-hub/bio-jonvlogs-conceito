@@ -1,0 +1,14 @@
+{
+  "pessoa": "Jon Vlogs",
+  "atualizado_em": "2026-12-23",
+  "live": {
+    "_como_usar": "estado aceita: sem-status, ao-vivo, offline. E manual: so marque ao-vivo quando ele estiver mesmo ao vivo. Sem certeza, deixe sem-status.",
+    "estado": "sem-status",
+    "onde": "kick"
+  },
+  "canais": {
+    "kick": "https://kick.com/jonvlogs",
+    "youtube": "https://www.youtube.com/@jonvlogs/streams",
+    "twitch": "https://www.twitch.tv/jonvlogs"
+  }
+}
