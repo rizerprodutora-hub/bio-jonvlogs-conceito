@@ -70,6 +70,16 @@ img{max-width:none}
 .redes a{display:grid;justify-items:center;gap:6px;padding:12px 0;font-weight:700;font-size:13px}
 .redes svg{width:25px;height:25px;fill:currentColor;transition:translate .16s}
 .redes a:active svg{translate:0 3px}
+.chama{display:grid;grid-template:100%/27% 1fr 27%;height:116px;max-width:470px;margin:0 auto 16px;border:var(--traco) solid var(--preto);background:var(--preto);color:#fff;overflow:hidden}
+.chama img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
+.chama img:first-child{height:134%;object-position:46% 0;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 75%,0 75%)}
+.chama img:last-child{object-position:50% 34%;clip-path:polygon(18px 0,100% 0,100% 100%,0 100%)}
+.chama__txt{display:grid;align-content:center;justify-items:center;gap:8px;text-align:center;padding:0 4px}
+.chama b{font-family:Goldman,sans-serif;font-size:clamp(17px,4.9vw,21px);line-height:1.12;color:var(--amarelo);text-wrap:balance}
+.chama small{font-size:14px;font-weight:700;line-height:1.2}
+.chama svg{display:block;width:22px;height:22px;margin:3px auto 0;fill:none;stroke:var(--amarelo);stroke-width:4;animation:chama 1.5s ease-in-out infinite}
+@keyframes chama{50%{transform:translateY(5px)}}
+.chama:active{background:#2a2a2a}
 .estreia{display:block;position:relative;max-width:470px;margin:auto;border:var(--traco) solid var(--preto);background:var(--amarelo);clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
 .estreia__capa{display:block;position:relative;overflow:hidden;border-bottom:var(--traco) solid var(--preto);aspect-ratio:16/9}
 .estreia__capa img{width:100%;height:100%;object-fit:cover;display:block;animation:respira 14s ease-in-out infinite alternate}
@@ -211,6 +221,7 @@ dialog::backdrop{background:#0d0d0de0}
   .placas{bottom:64px;width:520px}
   .chao{padding:12px 40px 60px;display:grid;grid-template-columns:repeat(12,1fr);gap:22px;max-width:1240px;margin:auto}
   .redes{grid-column:1/-1;width:100%;max-width:640px;margin:0 auto 10px}.redes a{font-size:15px}
+  .chama{grid-column:1/-1;width:100%;max-width:none;margin:0;height:168px;grid-template-columns:30% 1fr 30%}.chama b{font-size:34px}.chama small{font-size:18px}.chama img:first-child{height:100%;object-position:50% 30%;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
   .estreia{grid-column:span 7;max-width:none;margin:0;width:100%;display:flex;flex-direction:column}.estreia__capa{flex:1;aspect-ratio:auto;min-height:0}.estreia__capa img{position:absolute;inset:0}.estreia__txt{font-size:19px;padding:18px 30px 22px 24px}.estreia__txt b{font-size:34px}
   .frase{grid-column:1/-1;order:3;font-size:42px;margin:34px auto 0}
   .marcas{grid-column:span 5;max-width:none;margin:0;width:100%;gap:18px}.m-dk{min-height:236px;margin-top:0}.m-cp .solido{width:132px}
